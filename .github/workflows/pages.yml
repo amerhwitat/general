@@ -1,28 +1,36 @@
-name: Deploy Pages
+name: Build General GUI and documentation artifacts
 on:
   push:
-    branches: [master]
+    branches: [master, "fix/pages-source-artifact-20261214"]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: pages
-  cancel-in-progress: true
 jobs:
-  deploy:
+  package:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
+      - name: Package documentation site
+        run: |
+          mkdir -p _site
+          cp -R docs/. _site/
+          touch _site/.nojekyll
+          (cd _site && zip -qr ../general-docs-site.zip .)
+      - name: Package standalone GUI source
+        run: |
+          zip -qr general-gui-source.zip \
+            WorkflowStudio web AgentResearchForge \
+            EmailKeywordCrawler/web EmailListManager/web SEO-Tool/web \
+            applications/WebContactCrawler/web email_extractor/ui_js \
+            mobile/aurora \
+            -x '*/node_modules/*' '*/build/*' '*/dist/*' '*/.git/*'
+      - name: Upload documentation and GUI bundles
+        uses: actions/upload-artifact@v4
         with:
-          enablement: true
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./docs
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          name: general-web-gui-and-docs
+          path: |
+            general-docs-site.zip
+            general-gui-source.zip
+          if-no-files-found: error
+          retention-days: 30
