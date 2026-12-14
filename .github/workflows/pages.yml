@@ -23,7 +23,7 @@ jobs:
             WorkflowStudio web AgentResearchForge \
             EmailKeywordCrawler/web EmailListManager/web SEO-Tool/web \
             applications/WebContactCrawler/web email_extractor/ui_js \
-            mobile/aurora AgentResearchForge/ui \
+            mobile/aurora \
             -x '*/node_modules/*' '*/build/*' '*/dist/*' '*/.git/*'
       - name: Upload documentation and GUI bundles
         uses: actions/upload-artifact@v4
